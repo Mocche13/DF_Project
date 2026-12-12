@@ -88,6 +88,46 @@
                                           "action": "setMotionType",
                                           "target": "part_02",
                                           "motionType": "DYNAMIC"
+                                        },
+                                        {
+                                          "action": "setMotionType",
+                                          "target": "part_03",
+                                          "motionType": "DYNAMIC"
+                                        },
+                                        {
+                                          "action": "setMotionType",
+                                          "target": "part_04",
+                                          "motionType": "DYNAMIC"
+                                        },
+                                        {
+                                          "action": "setMotionType",
+                                          "target": "part_05",
+                                          "motionType": "DYNAMIC"
+                                        },
+                                        {
+                                          "action": "setMotionType",
+                                          "target": "part_06",
+                                          "motionType": "DYNAMIC"
+                                        },
+                                        {
+                                          "action": "setMotionType",
+                                          "target": "part_07",
+                                          "motionType": "DYNAMIC"
+                                        },
+                                        {
+                                          "action": "setMotionType",
+                                          "target": "part_08",
+                                          "motionType": "DYNAMIC"
+                                        },
+                                        {
+                                          "action": "setMotionType",
+                                          "target": "part_09",
+                                          "motionType": "DYNAMIC"
+                                        },
+                                        {
+                                          "action": "setMotionType",
+                                          "target": "part_10",
+                                          "motionType": "DYNAMIC"
                                         }
   
                                      ]                   
@@ -118,7 +158,7 @@
       "rotation": [0, 0, 0],
       "placementRelTo": "building",
       "properties": {
-        "mass":  0,
+        "mass":  1,
          "restitution":  0.1,
          "friction":  0.95,
          "MotionType": "ANIMATED"
@@ -177,7 +217,8 @@
       "properties": {
         "mass":  1,
          "restitution":  0.1,
-         "friction":  0.96
+         "friction":  0.96,
+         "MotionType": "ANIMATED"
       }
     },
     {
@@ -195,7 +236,8 @@
       "properties": {
         "mass":  1,
          "restitution":  0.1,
-         "friction":  0.97
+         "friction":  0.97,
+         "MotionType": "ANIMATED"
       }
     },
     {
@@ -213,7 +255,8 @@
       "properties": {
         "mass":  1,
          "restitution":  0.1,
-         "friction":  0.98
+         "friction":  0.98,
+         "MotionType": "ANIMATED"
       }
     },
     {
@@ -231,7 +274,8 @@
       "properties": {
         "mass":  1,
          "restitution":  0.1,
-         "friction":  0.99
+         "friction":  0.99,
+         "MotionType": "ANIMATED"
       }
     },
     {
@@ -249,7 +293,8 @@
       "properties": {
         "mass":  1,
          "restitution":  0.1,
-         "friction":  0.100
+         "friction":  0.100,
+         "MotionType": "ANIMATED"
       }
     },
     {
@@ -267,7 +312,8 @@
       "properties": {
         "mass":  1,
          "restitution":  0.1,
-         "friction":  0.101
+         "friction":  0.101,
+         "MotionType": "ANIMATED"
       }
     },
     {
@@ -285,7 +331,8 @@
       "properties": {
         "mass":  1,
          "restitution":  0.1,
-         "friction":  0.95
+         "friction":  0.95,
+         "MotionType": "ANIMATED"
       }
     },
     {

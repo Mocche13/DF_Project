@@ -774,7 +774,7 @@ class ControlledAsset {
                updateVariableSub: {
                   actions: "updateVariableSub"
                },
-               //CAMBIAMENTO 2
+               //CAMBIAMENTO 2: nome dell'action
                updateMotionType: {
                   actions: "updateMotionType"
                },
@@ -1079,7 +1079,7 @@ class ControlledAsset {
                      return nextVars;
                   }
                }),
-                //CAMBIAMENTO 3
+                //CAMBIAMENTO 3: cosa fa l'action
                 updateMotionType: assign({
                   variables: (ctx, event) => {
                      if (!event.payload) throw new Error("Missing payload for updateMotionType");
