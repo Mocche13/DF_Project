@@ -74,7 +74,13 @@
                                         {
                                           "action": "setParent",
                                           "target": "Hinge",
-                                          "parent": "Pallet2",
+                                          "parent": "Pallet1",
+                                          "delay": 4000
+                                        },
+                                        {
+                                          "action": "setMotionType",
+                                          "target": "Hinge",
+                                          "motionType": "ANIMATED",
                                           "delay": 4000
                                         }
   
@@ -227,11 +233,6 @@
                   "event":  "goPlace",
                   "to":  "PP_SC",
                 "delay": 3000
-							},
-                      {
-								  "action":  "sendEvent",
-                  "event":  "B2startF",
-                  "to":  "B2_SC"
 							}       
             ]                   
           },
