@@ -70,20 +70,7 @@
                                            "action":  "surfaceVelocity",
                                            "target":  "B1",
                                            "velocity":  [0, 0, 100]                         
-                                        },
-                                        {
-                                          "action": "setParent",
-                                          "target": "Hinge",
-                                          "parent": "Pallet1",
-                                          "delay": 4000
-                                        },
-                                        {
-                                          "action": "setMotionType",
-                                          "target": "Hinge",
-                                          "motionType": "ANIMATED",
-                                          "delay": 4000
                                         }
-  
                                      ]                   
           },
                                "backward":  {
@@ -249,7 +236,7 @@
                         {
                  "action":  "moveTo",
                  "target":  "PP.FloatingY",
-                 "position":  [-6, -100, -171]
+                 "position":  [-6, -110, -171]
               },
                      {
                  "action":  "moveTo",
@@ -262,6 +249,18 @@
                  "target":  "PP.Finger2",
                  "position":  [0, -38, -38],
                 "delay": 1500
+              },
+              {
+                "action": "setParent",
+                "target": "Hinge",
+                "parent": "Pallet2",
+                "delay": 4000
+              },
+              {
+                "action": "setMotionType",
+                "target": "Hinge",
+                "motionType": "ANIMATED",
+                "delay": 4000
               }
             ]                                        
           }                 
