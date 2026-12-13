@@ -8,7 +8,6 @@
     "building",
     "B1",
     "B2",
-    "Hinge",
     "PP",
     "PP.FloatingX",
     "PP.FloatingZ",
@@ -18,6 +17,7 @@
     "PP.Finger2",
     "Receiver_1",
     "DiffuseSensorBox_1",
+    "Hinge",
     "Pallet1",
     "Pallet2"
   ],
