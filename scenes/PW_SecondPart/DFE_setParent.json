@@ -18,7 +18,8 @@
     "PP.Finger2",
     "Receiver_1",
     "DiffuseSensorBox_1",
-    "Pallet"
+    "Pallet1",
+    "Pallet2"
   ],
    "assets":  [
     {
@@ -73,7 +74,7 @@
                                         {
                                           "action": "setParent",
                                           "target": "Hinge",
-                                          "parent": "Pallet",
+                                          "parent": "Pallet2",
                                           "delay": 4000
                                         }
   
@@ -157,7 +158,7 @@
           "unit": 1
         }
       ],
-      "position": [67.45, 0, 908.26],
+      "position": [66.8, 0, 908.26],
       "rotation":[0, 0, 0],
       "placementRelTo": "building",
       "statechart": {
@@ -207,7 +208,7 @@
                      {
                  "action":  "moveTo",
                  "target":  "PP.FloatingY",
-                 "position":  [-6, -175, -171]
+                 "position":  [-6, -120, -171]
               },
                      {
                  "action":  "moveTo",
@@ -242,12 +243,12 @@
                                        {
                  "action":  "moveTo",
                  "target":  "PP.FloatingZ",
-                 "position":  [-120, 80, -200] 
+                 "position":  [-120, 80, -210] 
               },
                         {
                  "action":  "moveTo",
                  "target":  "PP.FloatingY",
-                 "position":  [-6, -150, -171]
+                 "position":  [-6, -100, -171]
               },
                      {
                  "action":  "moveTo",
@@ -353,7 +354,7 @@
       }
     },
     {
-      "id":  "Pallet",
+      "id":  "Pallet1",
       "type": "https://w3id.org/ontoeng/factory#Artifact",
       "representations": [
         {
@@ -361,14 +362,33 @@
           "unit": 1
         }
       ],
-      "position": [100, 230, 900],
-      "rotation": [0, 0, -1.5707963267949],
+      "position": [-4.15, 232.28, 905],
+      "rotation": [0, 0, 0],
       "placementRelTo": "building",
       "properties": {
         "mass":  0,
           "restitution":  0.3,
          "friction":  0.0,
          "MotionType":  "ANIMATED"
+      }
+    },
+    {
+      "id":  "Pallet2",
+      "type": "https://w3id.org/ontoeng/factory#Artifact",
+      "representations": [
+        {
+          "file": "Pallet.glb",
+          "unit": 1
+        }
+      ],
+      "position": [206.72, 232.28, 905],
+      "rotation": [0, 0, 0],
+      "placementRelTo": "building",
+      "properties": {
+        "mass":  0,
+          "restitution":  0.3,
+         "friction":  0.0,
+         "MotionType":  "DYNAMIC"
       }
     },
     {
@@ -380,14 +400,14 @@
           "unit": 1
         }
       ],
-      "position": [0, 230, 900],
-      "rotation": [0, 0, -1.5707963267949],
+      "position": [-3.36, 284.7, 913.79],
+      "rotation": [0, 0, 0],
       "placementRelTo": "building",
       "properties": {
         "mass":  0,
           "restitution":  0.3,
          "friction":  0.0,
-         "MotionType":  "ANIMATED"
+         "MotionType":  "DYNAMIC"
       }
     },
     {
@@ -407,7 +427,7 @@
 		{
 			"id": "DiffuseSensorBox_1",
 			"type": "https://w3id.org/ontoeng/factory#SensorBarrier",
-			"position": [66.43, 221.03, 954.21],
+			"position": [66.43, 221.03, 953.26],
 			"rotation": [
 				-1.5707963267948966,
 				-1.5899986130770583,
