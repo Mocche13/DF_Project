@@ -634,7 +634,7 @@ function findTransitionEvent(statechart, state1, state2) {
    return null;
 }
 
-//CAMBIAMENTO 1:NUOVA FUNZIONE
+//CAMBIAMENTO 1.1: New function for MotionType 
 function setAssetMotionType(scene, assetId, motionTypeRaw) {
    if (!assetId || !motionTypeRaw) {
       console.warn("[setAssetMotionType] Missing assetId or motionType:", assetId, motionTypeRaw);
@@ -670,12 +670,12 @@ function setAssetMotionType(scene, assetId, motionTypeRaw) {
    }
 
    const body = node.physicsBody;
-   body.setMotionType(motionMap[mode]);
+   body.setMotionType(motionMap[mode]); //va bene così o mantengo la nomenclatura del codice?
 
    if (mode === "ANIMATED") {
       body.setLinearVelocity(BABYLON.Vector3.Zero());
       body.setAngularVelocity(BABYLON.Vector3.Zero());
-      body.disablePreStep = false;
+      body.disablePreStep = false; //grafica comanda la fisica  
 
       if (!node._animatedPreStepObserver) {
          node._animatedPreStepObserver = scene.onBeforePhysicsObservable.add(() => {
@@ -691,7 +691,7 @@ function setAssetMotionType(scene, assetId, motionTypeRaw) {
       if (body.setGravityFactor) body.setGravityFactor(1);
       body.setCollisionCallbackEnabled(true);
       body.setCollisionEndedCallbackEnabled(true);
-      body.disablePreStep = true;
+      body.disablePreStep = true; //fisica comanda la grafica
       scene.changed?.add(node.id);
    }
    else {
@@ -702,6 +702,50 @@ function setAssetMotionType(scene, assetId, motionTypeRaw) {
    }
 
    console.log(`[setAssetMotionType] '${assetId}' -> ${mode}`);
+}
+
+//CAMBIAMENTO 2.1: New function for setParent
+function setAssetParent(scene, childId, parentId) {
+   if (!childId || !parentId) {
+      console.warn("[setAssetParent] Missing childId or parentId:", childId, parentId);
+      return;
+   }
+
+   const childNode = getNodeByID(scene, childId);
+   if (!childNode) {
+      console.warn(`[setAssetParent] Child node '${childId}' not found.`);
+      return;
+   }
+
+   const parentNode = getNodeByID(scene, parentId);
+   if (!parentNode) {
+      console.warn(`[setAssetParent] Parent node '${parentId}' not found.`);
+      return;
+   }
+
+   if (childNode === parentNode) {
+      console.warn(`[setAssetParent] Cannot parent '${childId}' to itself.`);
+      return;
+   }
+
+   // 1. Forza il figlio ad ANIMATED (usa la funzione creata in precedenza)
+   // Così il PhysicsBody segue rigidamente il movimento del genitore senza cadere/slittare
+   if (childNode.physicsBody) {
+      setAssetMotionType(scene, childId, "ANIMATED");
+   }
+
+   // 2. Aggiorna le matrici del mondo prima di cambiare genitore
+   parentNode.computeWorldMatrix(true);
+   childNode.computeWorldMatrix(true);
+
+   // 3. Imposta la parentela in Babylon preservando posizione/rotazione/scala mondiale
+   childNode.setParent(parentNode);
+
+   // 4. Sincronizza i metadati usati da Loader.js (getSerializeableNodeUp / updateAsset)
+   childNode.parentObject = parentNode.id;
+   scene.changed?.add(childNode.id);
+
+   console.log(`[setAssetParent] '${childId}' is now child of '${parentId}' (MotionType: ANIMATED)`);
 }
 
 // Base class ControlledAsset
@@ -774,9 +818,13 @@ class ControlledAsset {
                updateVariableSub: {
                   actions: "updateVariableSub"
                },
-               //CAMBIAMENTO 2: nome dell'action
+               //CAMBIAMENTO 1.2: nome dell'action per usarla in Xstate.raise
                updateMotionType: {
                   actions: "updateMotionType"
+               },
+               //CAMBIAMENTO 2.2
+               updateParent: {
+               actions: "updateParent"
                },
                ...(statechartJSON.on || {})
             }
@@ -1079,16 +1127,30 @@ class ControlledAsset {
                      return nextVars;
                   }
                }),
-                //CAMBIAMENTO 3: cosa fa l'action
+                //CAMBIAMENTO 1.3: cosa fa l'action
                 updateMotionType: assign({
                   variables: (ctx, event) => {
                      if (!event.payload) throw new Error("Missing payload for updateMotionType");
                      const updates = Array.isArray(event.payload) ? event.payload : [event.payload];
+                     const nextVars = { ...ctx.variables }; //copiate dalla funzione precedente
+                     for (const item of updates) { //item sono gli elementi dentro la lista updates
+                        const targetId = item.assetId || item.target || this.id;
+                        const newType = item.motionType || item.MotionType;
+                        setAssetMotionType(this.scene, targetId, newType);
+                     }
+                     return nextVars;
+                  }
+               }),
+                  //CAMBIAMENTO 2.3: cosa fa l'action
+                  updateParent: assign({
+                  variables: (ctx, event) => {
+                     if (!event.payload) throw new Error("Missing payload for updateParent");
+                     const updates = Array.isArray(event.payload) ? event.payload : [event.payload];
                      const nextVars = { ...ctx.variables };
                      for (const item of updates) {
-                        const targetId = item.assetId || item.target || this.id;
-                        const newType = item.motionType || item.MotionType || item.value;
-                        setAssetMotionType(this.scene, targetId, newType);
+                        const childId = item.target || item.assetId || item.child || this.id;
+                        const parentId = item.parent || item.parentObject;
+                        setAssetParent(this.scene, childId, parentId);
                      }
                      return nextVars;
                   }
@@ -1315,12 +1377,20 @@ class ControlledAsset {
       else if (actionType === "movetophysics") {
          actionMoveToWithPhysics(this.scene, 1, actionTargetNode, action.position, action.rotation, actionRelTo, action.duration, delay)
       }
-      //CAMBIAMENTO 4: SET MOTION TYPE
+      //CAMBIAMENTO 1.4: SET MOTION TYPE
       else if (actionType === "actionsetmotiontype" || actionType === "setmotiontype") {
          const targetId = action.target || action.assetId || this.id;
-         const newType = action.motionType || action.MotionType || action.value;
+         const newType = action.motionType || action.MotionType;
          setTimeout(() => {
             setAssetMotionType(this.scene, targetId, newType);
+         }, delay); // Questa parte serve per supportare un eventuale utilizzo della funzione delay
+      }
+      // CAMBIAMENTO 2.4: SET PARENT
+      else if (actionType === "actionsetparent" || actionType === "setparent") {
+         const childId = action.target || action.child || action.assetId || this.id;
+         const parentId = action.parent || action.parentObject || action.to;
+         setTimeout(() => {
+            setAssetParent(this.scene, childId, parentId);
          }, delay);
       }
    }
