@@ -366,7 +366,7 @@
       "rotation": [0, 0, 0],
       "placementRelTo": "building",
       "properties": {
-        "mass":  0,
+        "mass":  1,
           "restitution":  0.3,
          "friction":  0.0,
          "MotionType":  "ANIMATED"
@@ -385,7 +385,7 @@
       "rotation": [0, 0, 0],
       "placementRelTo": "building",
       "properties": {
-        "mass":  0,
+        "mass":  1,
           "restitution":  0.3,
          "friction":  0.0,
          "MotionType":  "DYNAMIC"
@@ -404,7 +404,7 @@
       "rotation": [0, 0, 0],
       "placementRelTo": "building",
       "properties": {
-        "mass":  0,
+        "mass":  1,
           "restitution":  0.3,
          "friction":  0.0,
          "MotionType":  "DYNAMIC"
