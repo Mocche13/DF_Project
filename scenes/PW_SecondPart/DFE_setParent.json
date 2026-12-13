@@ -361,11 +361,11 @@
           "unit": 1
         }
       ],
-      "position": [2000, 540, -1100],
+      "position": [100, 230, 900],
       "rotation": [0, 0, -1.5707963267949],
       "placementRelTo": "building",
       "properties": {
-        "mass":  1,
+        "mass":  0,
           "restitution":  0.3,
          "friction":  0.0,
          "MotionType":  "ANIMATED"
@@ -380,11 +380,11 @@
           "unit": 1
         }
       ],
-      "position": [2000, 540, -1100],
+      "position": [0, 230, 900],
       "rotation": [0, 0, -1.5707963267949],
       "placementRelTo": "building",
       "properties": {
-        "mass":  1,
+        "mass":  0,
           "restitution":  0.3,
          "friction":  0.0,
          "MotionType":  "ANIMATED"
