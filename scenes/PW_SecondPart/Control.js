@@ -665,8 +665,22 @@ function setAssetMotionType(scene, assetId, motionTypeRaw) {
    node.properties.MotionType = mode;
 
    if (!node.physicsBody) {
-      console.warn(`[setAssetMotionType] Node '${assetId}' has no physicsBody.`);
-      return;
+      if (node._savedPhysics) {
+         const saved = node._savedPhysics;
+         const newBody = new BABYLON.PhysicsBody(node, motionMap[mode], false, scene);
+         const newShape = new BABYLON.PhysicsShapeConvexHull(node, scene);
+         newShape.material = saved.material;
+         newShape.isTrigger = saved.isTrigger;
+         newBody.shape = newShape;
+         newBody.setMassProperties({ mass: saved.mass, centerOfMass: saved.centerOfMass });
+         if (newBody.setGravityFactor) newBody.setGravityFactor(saved.gravityFactor);
+         newBody.setLinearDamping(saved.linearDamping);
+         newBody.setAngularDamping(saved.angularDamping);
+         node.physicsBody = newBody;
+      } else {
+         console.warn(`[setAssetMotionType] Node '${assetId}' has no physicsBody.`);
+         return;
+      }
    }
 
    const body = node.physicsBody;
@@ -728,10 +742,36 @@ function setAssetParent(scene, childId, parentId) {
       return;
    }
 
-   // 1. Forza il figlio ad ANIMATED (usa la funzione creata in precedenza)
-   // Così il PhysicsBody segue rigidamente il movimento del genitore senza cadere/slittare
+   const parentMotion = parentNode.properties?.MotionType ||
+      (parentNode.physicsBody?.getMotionType() === BABYLON.PhysicsMotionType.DYNAMIC ? "DYNAMIC" : "ANIMATED");
+
+   // 1. Gestione fisica del figlio in base al tipo di genitore
    if (childNode.physicsBody) {
-      setAssetMotionType(scene, childId, "ANIMATED");
+      if (parentMotion === "DYNAMIC") {
+         const body = childNode.physicsBody;
+
+         // Salviamo tutti i parametri fisici sul nodo prima di distruggere il body
+         childNode._savedPhysics = {
+            mass: body.getMassProperties?.().mass ?? childNode.properties?.mass ?? 1,
+            centerOfMass: body.getMassProperties?.().centerOfMass?.clone() ?? BABYLON.Vector3.Zero(),
+            gravityFactor: body.getGravityFactor?.() ?? 1,
+            linearDamping: body.getLinearDamping?.() ?? 0,
+            angularDamping: body.getAngularDamping?.() ?? 0,
+            material: body.shape?.material ? { ...body.shape.material } : {
+               friction: childNode.properties?.friction ?? 0.5,
+               restitution: childNode.properties?.restitution ?? 0.1
+            },
+            isTrigger: body.shape?.isTrigger ?? childNode.properties?.isTrigger ?? false,
+            previousMotionType: childNode.properties?.MotionType || "ANIMATED"
+         };
+
+         body.dispose();
+         childNode.physicsBody = null;
+         if (!childNode.properties) childNode.properties = {};
+         childNode.properties.MotionType = "ANIMATED";
+      } else {
+         setAssetMotionType(scene, childId, "ANIMATED");
+      }
    }
 
    // 2. Aggiorna le matrici del mondo prima di cambiare genitore
@@ -745,7 +785,7 @@ function setAssetParent(scene, childId, parentId) {
    childNode.parentObject = parentNode.id;
    scene.changed?.add(childNode.id);
 
-   console.log(`[setAssetParent] '${childId}' is now child of '${parentId}' (MotionType: ANIMATED)`);
+   console.log(`[setAssetParent] '${childId}' is now child of '${parentId}' (parent MotionType: ${parentMotion})`);
 }
 
 // Base class ControlledAsset
