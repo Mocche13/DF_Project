@@ -665,8 +665,22 @@ function setAssetMotionType(scene, assetId, motionTypeRaw) {
    node.properties.MotionType = mode;
 
    if (!node.physicsBody) {
-      console.warn(`[setAssetMotionType] Node '${assetId}' has no physicsBody.`);
-      return;
+      if (node._savedPhysics) {
+         const saved = node._savedPhysics;
+         const newBody = new BABYLON.PhysicsBody(node, motionMap[mode], false, scene);
+         const newShape = new BABYLON.PhysicsShapeConvexHull(node, scene);
+         newShape.material = saved.material;
+         newShape.isTrigger = saved.isTrigger;
+         newBody.shape = newShape;
+         newBody.setMassProperties({ mass: saved.mass, centerOfMass: saved.centerOfMass });
+         if (newBody.setGravityFactor) newBody.setGravityFactor(saved.gravityFactor);
+         newBody.setLinearDamping(saved.linearDamping);
+         newBody.setAngularDamping(saved.angularDamping);
+         node.physicsBody = newBody;
+      } else {
+         console.warn(`[setAssetMotionType] Node '${assetId}' has no physicsBody.`);
+         return;
+      }
    }
 
    const body = node.physicsBody;
@@ -728,10 +742,44 @@ function setAssetParent(scene, childId, parentId) {
       return;
    }
 
-   // 1. Forza il figlio ad ANIMATED (usa la funzione creata in precedenza)
-   // Così il PhysicsBody segue rigidamente il movimento del genitore senza cadere/slittare
-   if (childNode.physicsBody) {
-      setAssetMotionType(scene, childId, "ANIMATED");
+   const parentMotion = parentNode.properties?.MotionType ||
+      (parentNode.physicsBody?.getMotionType() === BABYLON.PhysicsMotionType.DYNAMIC ? "DYNAMIC" : "ANIMATED");
+
+   // 1. Controlla sia childNode che tutti i suoi discendenti interni (es. nodi del GLB)
+   const childHierarchy = getChildrenAll(childNode, true);
+
+   if (parentMotion === "DYNAMIC") {
+      for (const n of childHierarchy) {
+         if (n.physicsBody) {
+            const body = n.physicsBody;
+            n._savedPhysics = {
+               mass: body.getMassProperties?.().mass ?? n.properties?.mass ?? 1,
+               centerOfMass: body.getMassProperties?.().centerOfMass?.clone() ?? BABYLON.Vector3.Zero(),
+               gravityFactor: body.getGravityFactor?.() ?? 1,
+               linearDamping: body.getLinearDamping?.() ?? 0,
+               angularDamping: body.getAngularDamping?.() ?? 0,
+               material: body.shape?.material ? { ...body.shape.material } : {
+                  friction: n.properties?.friction ?? 0.5,
+                  restitution: n.properties?.restitution ?? 0.1
+               },
+               isTrigger: body.shape?.isTrigger ?? n.properties?.isTrigger ?? false,
+               previousMotionType: n.properties?.MotionType || "ANIMATED"
+            };
+            body.dispose();
+            n.physicsBody = null;
+            console.log(`[setAssetParent] Disposed physicsBody on '${n.id}'`);
+         }
+         if (n.physicsImpostor) {
+            n.physicsImpostor.dispose();
+            n.physicsImpostor = null;
+         }
+         if (!n.properties) n.properties = {};
+         n.properties.MotionType = "ANIMATED";
+      }
+   } else {
+      if (childNode.physicsBody) {
+         setAssetMotionType(scene, childId, "ANIMATED");
+      }
    }
 
    // 2. Aggiorna le matrici del mondo prima di cambiare genitore
@@ -741,11 +789,25 @@ function setAssetParent(scene, childId, parentId) {
    // 3. Imposta la parentela in Babylon preservando posizione/rotazione/scala mondiale
    childNode.setParent(parentNode);
 
-   // 4. Sincronizza i metadati usati da Loader.js (getSerializeableNodeUp / updateAsset)
+   // 4. Forza il ricalcolo della trasformazione del figlio ad ogni frame di rendering
+   if (!childNode._parentSyncObserver) {
+      childNode._parentSyncObserver = scene.onBeforeRenderObservable.add(() => {
+         if (childNode && childNode.parent) {
+            childNode.parent.computeWorldMatrix(true);
+            childNode.computeWorldMatrix(true);
+         }
+      });
+   }
+
+   // 5. Sincronizza i metadati usati da Loader.js
    childNode.parentObject = parentNode.id;
    scene.changed?.add(childNode.id);
 
-   console.log(`[setAssetParent] '${childId}' is now child of '${parentId}' (MotionType: ANIMATED)`);
+   console.log(`[setAssetParent] '${childId}' -> parent: '${parentNode.id}' (parentMotion: ${parentMotion})`, {
+      childParentAfter: childNode.parent?.id,
+      childPosLocal: childNode.position.asArray(),
+      childPosWorld: childNode.getAbsolutePosition().asArray()
+   });
 }
 
 // Base class ControlledAsset

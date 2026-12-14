@@ -255,12 +255,6 @@
                 "target": "Hinge",
                 "parent": "Pallet2",
                 "delay": 4000
-              },
-              {
-                "action": "setMotionType",
-                "target": "Hinge",
-                "motionType": "ANIMATED",
-                "delay": 4000
               }
             ]                                        
           }                 
